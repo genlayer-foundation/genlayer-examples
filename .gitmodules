@@ -1,0 +1,3 @@
+[submodule "hyperlane-escrow/lib/forge-std"]
+	path = hyperlane-escrow/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std

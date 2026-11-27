@@ -1,0 +1,14 @@
+{
+  "name": "genlayer-escrow-example",
+  "private": true,
+  "type": "module",
+  "description": "An escrow on Base Sepolia released by a GenLayer intelligent contract, over Hyperlane",
+  "scripts": {
+    "deploy-judge": "node scripts/deploy-judge.mjs",
+    "status": "node scripts/status.mjs"
+  },
+  "dependencies": {
+    "genlayer-js": "2.2.0",
+    "viem": "2.58.8"
+  }
+}
