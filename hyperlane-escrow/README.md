@@ -4,7 +4,7 @@ This is an escrow on Base Sepolia, written in Solidity. It pays out when a GenLa
 
 > Pay when https://github.com/org/repo/pull/12 is merged
 
-Either party can ask for a ruling. The question goes over Hyperlane to GenLayer Chain Testnet. There the intelligent contract reads the web page, an LLM decides, and five validators check the decision. The answer comes back to Base Sepolia as an external message, which GenLayer sends only once the transaction is finalized.
+Either party can ask for a ruling. The question goes over Hyperlane to GenLayer Chain Testnet. There the intelligent contract reads the web page, an LLM decides, and GenLayer's validators check the decision. The answer comes back to Base Sepolia as an external message, which GenLayer sends only once the transaction is finalized.
 
 ```
 Base Sepolia                     GenLayer Chain Testnet (Testnet Bradbury)
@@ -107,10 +107,29 @@ Run these from this folder. You need a key with a little ETH on Base Sepolia and
 
 `npm run status -- <GenLayer transaction id>` shows a ruling's progress: status, votes and the message it sends.
 
+## A run on testnet
+
+Run on 27 Nov 2026 with the scripts above. Escrow 1 paid 0.0001 ETH on the terms "Pay when https://github.com/genlayerlabs/genlayer-docs/pull/1009 is merged into main".
+
+| Step | Time (UTC) | Where |
+| --- | --- | --- |
+| Escrow opened and ruling requested | 17:52:07 | Base Sepolia [`0xee5510ad…1ec9`](https://sepolia.basescan.org/tx/0xee5510add51891ab4e7837e11afa10e7d59876d261c3cb917f7d10a534c61ec9) |
+| Message delivered, GenLayer transaction created | 17:52:15 | GenLayer Chain Testnet [`0xd9c55264…8fc1`](https://scan.testnet-chain.genlayer.com/tx/0xd9c55264837d178ee035b4c6d57999aff4da16a768c035b77b61b84b170e8fc1), GenLayer transaction `0x2124acdd…bf6f` |
+| Ruling finalized, reply delivered, seller paid | 18:25:16 | Base Sepolia [`0x0040dc17…4092`](https://sepolia.basescan.org/tx/0x0040dc17c104083b2375edf78d59152a448594d4d00e009d672e0f5626c84092) |
+
+The judge's reason: "The page clearly shows PR #1009 was merged into main." The inbox spent about 0.000005 GEN on the ruling; the rest of the fee came back to it.
+
+Contracts used:
+- Escrow on Base Sepolia: `0x3d32051139f109563D13CCcd9Fabc687e164C7A7`.
+- GenLayerInbox on GenLayer Chain Testnet: `0x3d32051139f109563D13CCcd9Fabc687e164C7A7`. It's the same address because the same new key deployed both.
+- EscrowJudge on Testnet Bradbury: `0xC6788022142568c36559E0eEeB97F870d36F78e3`.
+
+The inbox's GEN was withdrawn after the run, so new questions to this deployment won't be answered. Deploy your own to try it.
+
 ## Timing and cost
 
-- **Hyperlane** delivers in a few minutes each way and charges nothing on these testnet routes today.
-- **The ruling** arrives once the GenLayer transaction is finalized, which includes the appeal window.
+- **Hyperlane** delivers in seconds to minutes each way, and charges nothing on these testnet routes today.
+- **The ruling** arrives once the GenLayer transaction is finalized, which includes the appeal window: about half an hour in the run above.
 - **Unanswered questions** can be asked again after a day.
 - **On GenLayer** the inbox pays the fee from its GEN, and unspent fee budget comes back to it.
 - **Reply gas:** 500,000 gas is reserved for the reply (`Mailbox.dispatch` uses about 150,000).
@@ -119,4 +138,3 @@ Run these from this folder. You need a key with a little ETH on Base Sepolia and
 
 - **Reading results:** the public GenLayer Chain Testnet RPC has no `gen_call`, so the example reads results from events on both chains, not from intelligent-contract state.
 - **GitHub rate limit:** GitHub's API allows 60 unauthenticated requests an hour per address. Each validator fetches the page once per ruling.
-- **Not yet run end to end on testnet:** that needs a funded key. The local tests and the live simulation cover each hop separately.
